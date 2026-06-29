@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ trek.name }} - Trekking Management{% endblock %}
+{% block page_title %}{{ trek.name }}{% endblock %}
+{% block content %}
+<section class="panel">
+    <a class="back-link" href="{{ url_for('user_dashboard') }}">Back to Treks</a>
+    <div class="trek-detail">
+        <div class="trek-visual">
+            <div class="mountain-shape"></div>
+        </div>
+        <div>
+            <dl class="detail-list">
+                <dt>Location</dt><dd>{{ trek.location }}</dd>
+                <dt>Difficulty</dt><dd>{{ trek.difficulty }}</dd>
+                <dt>Duration</dt><dd>{{ trek.duration_days }} days</dd>
+                <dt>Start Date</dt><dd>{{ trek.start_date }}</dd>
+                <dt>End Date</dt><dd>{{ trek.end_date }}</dd>
+                <dt>Available Slots</dt><dd>{{ trek.available_slots }}</dd>
+                <dt>Status</dt><dd>{{ badge(trek.status) }}</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="description-block">
+        <h2>Description</h2>
+        <p>{{ trek.description or 'No description has been added for this trek yet.' }}</p>
+    </div>
+    <div class="form-grid-actions">
+        {% if existing %}
+            <a class="btn btn-outline-primary" href="{{ url_for('user_bookings') }}">View Existing Booking</a>
+        {% elif trek.status == 'Open' %}
+            <form method="post" action="{{ url_for('user_book_trek', trek_id=trek.id) }}">
+                <button class="btn btn-primary" type="submit" {% if trek.available_slots == 0 %}disabled{% endif %}>Book Now</button>
+            </form>
+        {% else %}
+            <button class="btn btn-secondary" disabled>Not Open for Booking</button>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Manage Users - Trekking Management{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Trekkers</h2>
+            <p>View all users and blacklist accounts when required.</p>
+        </div>
+    </div>
+    <form class="search-row" method="get">
+        <input class="form-control" name="q" value="{{ q }}" placeholder="Search users by ID, name, email, or contact">
+        <button class="btn btn-outline-primary" type="submit">Search</button>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Contact</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>U{{ "%03d"|format(user.id) }}</td>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.contact or '-' }}</td>
+                    <td>{{ badge(user.status) }}</td>
+                    <td>
+                        <div class="table-actions">
+                            {% if user.status == 'blacklisted' %}
+                            <form method="post" action="{{ url_for('admin_user_action', user_id=user.id, action='restore') }}">
+                                <button class="btn btn-outline-primary btn-sm" type="submit">Restore</button>
+                            </form>
+                            {% else %}
+                            <form method="post" action="{{ url_for('admin_user_action', user_id=user.id, action='blacklist') }}">
+                                <button class="btn btn-outline-danger btn-sm" type="submit">Blacklist</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

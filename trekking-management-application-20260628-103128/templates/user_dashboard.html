@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Trekker Dashboard - Trekking Management{% endblock %}
+{% block page_title %}Welcome, {{ current_user.name.split()[0] }}{% endblock %}
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Available Treks</h2>
+            <p>Browse open treks and filter by location or difficulty.</p>
+        </div>
+    </div>
+    <form class="filter-row" method="get">
+        <input class="form-control" name="q" value="{{ q }}" placeholder="Search treks or locations">
+        <select class="form-select" name="difficulty">
+            <option value="">Difficulty: All</option>
+            {% for option in difficulties %}
+                <option value="{{ option }}" {% if difficulty == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+        </select>
+        <select class="form-select" name="location">
+            <option value="">Location: All</option>
+            {% for row in locations %}
+                <option value="{{ row.location }}" {% if location == row.location %}selected{% endif %}>{{ row.location }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-outline-primary" type="submit">Filter</button>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Trek Name</th>
+                    <th>Location</th>
+                    <th>Difficulty</th>
+                    <th>Duration</th>
+                    <th>Available Slots</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trek in treks %}
+                <tr>
+                    <td><a href="{{ url_for('user_trek_detail', trek_id=trek.id) }}">{{ trek.name }}</a></td>
+                    <td>{{ trek.location }}</td>
+                    <td>{{ trek.difficulty }}</td>
+                    <td>{{ trek.duration_days }} days</td>
+                    <td>{{ trek.available_slots }}</td>
+                    <td>{{ badge(trek.status) }}</td>
+                    <td class="text-end">
+                        {% if trek.status == 'Open' %}
+                            <form method="post" action="{{ url_for('user_book_trek', trek_id=trek.id) }}">
+                                <button class="btn btn-primary btn-sm" type="submit" {% if trek.available_slots == 0 %}disabled{% endif %}>Book Now</button>
+                            </form>
+                        {% else %}
+                            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('user_trek_detail', trek_id=trek.id) }}">View</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted">No approved or open treks match your filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>My Bookings</h2>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('user_bookings') }}">View All</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Trek Name</th>
+                    <th>Booking Date</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.trek_name }}</td>
+                    <td>{{ booking.booking_date }}</td>
+                    <td>{{ badge(booking.status) }}</td>
+                    <td class="text-end"><a class="btn btn-outline-primary btn-sm" href="{{ url_for('user_trek_detail', trek_id=booking.trek_id) }}">View Details</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-center text-muted">No bookings yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

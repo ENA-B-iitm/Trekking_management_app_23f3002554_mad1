@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Search - Trekking Management{% endblock %}
+{% block page_title %}Search{% endblock %}
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Search Records</h2>
+            <p>Find treks, staff, or users by name or ID.</p>
+        </div>
+    </div>
+    <form class="search-row" method="get">
+        <input class="form-control" name="q" value="{{ q }}" placeholder="Enter name, ID, email, or location">
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+</section>
+
+{% if q %}
+<section class="result-grid">
+    <div class="panel">
+        <h2>Treks</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>ID</th><th>Name</th><th>Location</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for trek in treks %}
+                    <tr>
+                        <td>{{ trek.id }}</td>
+                        <td>{{ trek.name }}</td>
+                        <td>{{ trek.location }}</td>
+                        <td>{{ badge(trek.status) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-muted">No trek matches.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="panel">
+        <h2>Staff</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for member in staff %}
+                    <tr>
+                        <td>S{{ "%03d"|format(member.id) }}</td>
+                        <td>{{ member.name }}</td>
+                        <td>{{ member.email }}</td>
+                        <td>{{ badge(member.status) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-muted">No staff matches.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="panel">
+        <h2>Users</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>U{{ "%03d"|format(user.id) }}</td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ badge(user.status) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-muted">No users match.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

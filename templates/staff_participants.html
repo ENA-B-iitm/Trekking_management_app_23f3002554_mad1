@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Participants - Trekking Management{% endblock %}
+{% block page_title %}Participants{% endblock %}
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Registered Users</h2>
+            <p>Participants across all treks assigned to you.</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Trek</th>
+                    <th>User Name</th>
+                    <th>Email</th>
+                    <th>Contact</th>
+                    <th>Booking Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for participant in participants %}
+                <tr>
+                    <td>{{ participant.trek_name }}</td>
+                    <td>{{ participant.user_name }}</td>
+                    <td>{{ participant.user_email }}</td>
+                    <td>{{ participant.user_contact or '-' }}</td>
+                    <td>{{ participant.booking_date }}</td>
+                    <td>{{ badge(participant.status) }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted">No participants found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Profile - Trekking Management{% endblock %}
+{% block page_title %}Profile{% endblock %}
+{% block content %}
+<section class="panel profile-panel">
+    <h2>{{ current_user.name }}</h2>
+    <dl class="detail-list">
+        <dt>ID</dt>
+        <dd>
+            {% if current_user.role == 'staff' %}S{% elif current_user.role == 'user' %}U{% else %}A{% endif %}{{ "%03d"|format(current_user.id) }}
+        </dd>
+        <dt>Email</dt><dd>{{ current_user.email }}</dd>
+        <dt>Contact</dt><dd>{{ current_user.contact or '-' }}</dd>
+        <dt>Role</dt><dd>{{ current_user.role|title }}</dd>
+        <dt>Status</dt><dd>{{ badge(current_user.status) }}</dd>
+    </dl>
+</section>
+{% endblock %}

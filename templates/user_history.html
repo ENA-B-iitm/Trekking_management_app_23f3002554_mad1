@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Trekking History - Trekking Management{% endblock %}
+{% block page_title %}Trekking History{% endblock %}
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Completed Treks</h2>
+            <p>Your completed trekking history.</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Trek Name</th>
+                    <th>Location</th>
+                    <th>Trek Dates</th>
+                    <th>Completed On</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.trek_name }}</td>
+                    <td>{{ booking.location }}</td>
+                    <td>{{ booking.start_date }} to {{ booking.end_date }}</td>
+                    <td>{{ booking.end_date }}</td>
+                    <td>{{ badge(booking.status) }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted">No completed treks yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

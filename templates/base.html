@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Trekking Management Application{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+{% macro badge(status) -%}
+    {% set style = {
+        'Open': 'success', 'Approved': 'primary', 'Pending': 'warning',
+        'Closed': 'secondary', 'Completed': 'info',
+        'Booked': 'success', 'Cancelled': 'danger',
+        'approved': 'success', 'pending': 'warning',
+        'blacklisted': 'danger', 'rejected': 'secondary'
+    }.get(status, 'secondary') %}
+    <span class="badge text-bg-{{ style }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro nav_item(endpoint, label, key) -%}
+    <a class="nav-link {% if active_page == key %}active{% endif %}" href="{{ url_for(endpoint) }}">{{ label }}</a>
+{%- endmacro %}
+
+{% if current_user %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">TM</span>
+            <div>
+                <strong>Trekking Management</strong>
+                <small>{{ current_user.role|title }}</small>
+            </div>
+        </div>
+        <nav class="nav flex-column">
+            {% if current_user.role == 'admin' %}
+                {{ nav_item('admin_dashboard', 'Dashboard', 'dashboard') }}
+                {{ nav_item('admin_treks', 'Treks', 'treks') }}
+                {{ nav_item('admin_staff', 'Staff', 'staff') }}
+                {{ nav_item('admin_users', 'Users', 'users') }}
+                {{ nav_item('admin_bookings', 'Bookings', 'bookings') }}
+                {{ nav_item('admin_search', 'Search', 'search') }}
+            {% elif current_user.role == 'staff' %}
+                {{ nav_item('staff_dashboard', 'Dashboard', 'dashboard') }}
+                {% if current_user.status == 'approved' %}
+                    {{ nav_item('staff_dashboard', 'My Treks', 'my_treks') }}
+                    {{ nav_item('staff_participants', 'Participants', 'participants') }}
+                    {{ nav_item('staff_profile', 'Profile', 'profile') }}
+                {% endif %}
+            {% else %}
+                {{ nav_item('user_dashboard', 'Dashboard', 'dashboard') }}
+                {{ nav_item('user_dashboard', 'Browse Treks', 'browse') }}
+                {{ nav_item('user_bookings', 'My Bookings', 'bookings') }}
+                {{ nav_item('user_history', 'History', 'history') }}
+                {{ nav_item('user_profile', 'Profile', 'profile') }}
+            {% endif %}
+            <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-panel">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">Trekking Management Application</span>
+                <h1>{% block page_title %}{% endblock %}</h1>
+            </div>
+            <div class="user-chip">
+                <span>{{ current_user.name }}</span>
+                <small>{{ current_user.email }}</small>
+            </div>
+        </header>
+        {% include "_flash.html" %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+{% else %}
+<main class="auth-page">
+    {% include "_flash.html" %}
+    {% block auth_content %}{% endblock %}
+</main>
+{% endif %}
+</body>
+</html>

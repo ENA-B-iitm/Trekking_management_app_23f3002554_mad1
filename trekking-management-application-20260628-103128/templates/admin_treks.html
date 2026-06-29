@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Manage Treks - Trekking Management{% endblock %}
+{% block page_title %}Treks{% endblock %}
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Manage Treks</h2>
+            <p>Search by trek ID, name, location, or assigned staff.</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('admin_new_trek') }}">Add New Trek</a>
+    </div>
+    <form class="search-row" method="get">
+        <input class="form-control" name="q" value="{{ q }}" placeholder="Search treks">
+        <button class="btn btn-outline-primary" type="submit">Search</button>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Trek Name</th>
+                    <th>Location</th>
+                    <th>Difficulty</th>
+                    <th>Slots</th>
+                    <th>Staff</th>
+                    <th>Status</th>
+                    <th>Dates</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trek in treks %}
+                <tr>
+                    <td>{{ trek.id }}</td>
+                    <td>{{ trek.name }}</td>
+                    <td>{{ trek.location }}</td>
+                    <td>{{ trek.difficulty }}</td>
+                    <td>{{ trek.available_slots }}</td>
+                    <td>{{ trek.staff_name or 'Unassigned' }}</td>
+                    <td>{{ badge(trek.status) }}</td>
+                    <td>{{ trek.start_date }} to {{ trek.end_date }}</td>
+                    <td>
+                        <div class="table-actions">
+                            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_edit_trek', trek_id=trek.id) }}">Edit</a>
+                            <form method="post" action="{{ url_for('admin_delete_trek', trek_id=trek.id) }}">
+                                <button class="btn btn-outline-danger btn-sm" type="submit">Remove</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="text-center text-muted">No treks found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
