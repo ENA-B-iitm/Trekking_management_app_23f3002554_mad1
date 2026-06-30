@@ -3,7 +3,6 @@
 {% block auth_content %}
 <section class="auth-card">
     <div class="auth-heading">
-        <span class="brand-mark mx-auto">TM</span>
         <h1>Login</h1>
         <p>Trekking Management Application</p>
     </div>
@@ -19,11 +18,6 @@
         <button class="btn btn-primary w-100" type="submit">Login</button>
     </form>
     <p class="auth-switch">Do not have an account? <a href="{{ url_for('register') }}">Register here</a></p>
-    <div class="demo-logins">
-        <span>Demo logins</span>
-        <small>Admin: admin@trek.com / admin123</small>
-        <small>Staff: staff@trek.com / staff123</small>
-        <small>User: user@trek.com / user123</small>
-    </div>
+
 </section>
 {% endblock %}

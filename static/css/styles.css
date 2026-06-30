@@ -16,7 +16,10 @@
 
 body {
     min-height: 100vh;
-    background: var(--app-bg);
+    background: url('../img/auth-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
     color: var(--text);
 }
 
@@ -32,7 +35,7 @@ a {
 .sidebar {
     width: 248px;
     flex: 0 0 248px;
-    background: var(--sidebar);
+    background: rgba(255, 255, 255, 0.92);
     border-right: 1px solid var(--border);
     padding: 18px 14px;
 }
@@ -135,7 +138,7 @@ a {
 .metric-card,
 .panel,
 .auth-card {
-    background: var(--panel-bg);
+    background: rgba(255, 255, 255, 0.92);
     border: 1px solid var(--border);
     border-radius: 8px;
     box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
@@ -293,9 +296,7 @@ a {
     display: grid;
     place-items: center;
     padding: 24px;
-    background:
-        linear-gradient(rgba(245, 247, 251, 0.92), rgba(245, 247, 251, 0.92)),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600' viewBox='0 0 900 600'%3E%3Cpath fill='%23d7e7ff' d='M0 450 180 250l110 130 95-210 185 280 95-120 235 190v80H0z'/%3E%3Cpath fill='%23d3eee1' d='M0 520 160 340l130 100 100-155 160 210 130-115 220 130v90H0z'/%3E%3C/svg%3E");
+    background: url('../img/auth-bg.jpg');
     background-size: cover;
     background-position: center bottom;
 }
