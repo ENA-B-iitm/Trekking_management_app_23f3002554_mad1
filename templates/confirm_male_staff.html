@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Confirm Staff - Trekking Management{% endblock %}
+{% block page_title %}Confirm Staff Assignment{% endblock %}
+{% block content %}
+<section class="panel">
+    <h2>This trek's assigned staff is not female</h2>
+    <p>You can proceed with this trek anyway, or switch to one of these treks led by female staff:</p>
+
+    <form method="post" action="{{ url_for('user_book_trek', trek_id=trek.id) }}" class="vstack gap-3 mb-4">
+        <input type="hidden" name="confirm_male_staff" value="yes">
+        <button class="btn btn-primary w-100" type="submit">Yes, proceed with available staff</button>
+    </form>
+    <a class="btn btn-outline-secondary w-100 mb-4" href="{{ url_for('user_trek_detail', trek_id=trek.id) }}">No, go back</a>
+
+    {% if alt_treks %}
+    <h3 class="mb-3">Treks with female staff</h3>
+    <div class="result-grid">
+        {% for t in alt_treks %}
+        <div class="panel">
+            <h4>{{ t.name }}</h4>
+            <p class="mb-1"><strong>Staff:</strong> {{ t.staff_name }}</p>
+            <p class="mb-1"><strong>Dates:</strong> {{ t.start_date }} - {{ t.end_date }}</p>
+            <a class="btn btn-outline-primary w-100" href="{{ url_for('user_trek_detail', trek_id=t.id) }}">View Trek</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted">No other treks currently have a female staff member assigned.</p>
+    {% endif %}
+</section>
+{% endblock %}

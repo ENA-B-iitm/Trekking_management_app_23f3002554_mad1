@@ -57,10 +57,12 @@ def init_db():
             password_hash TEXT NOT NULL,
             role TEXT NOT NULL CHECK (role IN ('admin', 'staff', 'user')),
             contact TEXT DEFAULT '',
+            gender TEXT NOT NULL DEFAULT 'unspecified'
+                CHECK (gender IN ('female', 'male', 'other', 'unspecified')),
             status TEXT NOT NULL DEFAULT 'approved'
                 CHECK (status IN ('approved', 'pending', 'blacklisted', 'rejected')),
             created_at TEXT NOT NULL
-        );
+);
 
         CREATE TABLE IF NOT EXISTS treks (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -302,12 +304,16 @@ def search_clause(column_prefix=""):
     return q, like, prefix
 
 
-def get_staff_members(approved_only=False):
+def get_staff_members(approved_only=False, prioritize_gender=None):
     sql = "SELECT * FROM users WHERE role = 'staff'"
     params = []
     if approved_only:
         sql += " AND status = 'approved'"
-    sql += " ORDER BY name"
+    if prioritize_gender:
+        sql += " ORDER BY (gender = ?) DESC, name"
+        params.append(prioritize_gender)
+    else:
+        sql += " ORDER BY name"
     return get_db().execute(sql, params).fetchall()
 
 
@@ -349,6 +355,7 @@ def register():
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
         contact = request.form.get("contact", "").strip()
+        gender = request.form.get("gender", "unspecified")
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
         role = request.form.get("role", "user")
@@ -374,20 +381,21 @@ def register():
 
         status = "pending" if role == "staff" else "approved"
         get_db().execute(
-            """
-            INSERT INTO users (name, email, password_hash, role, contact, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                name,
-                email,
-                generate_password_hash(password),
-                role,
-                contact,
-                status,
-                datetime.now().isoformat(timespec="seconds"),
-            ),
-        )
+                """
+                INSERT INTO users (name, email, password_hash, role, contact, gender, status, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    name,
+                    email,
+                    generate_password_hash(password),
+                    role,
+                    contact,
+                    gender,
+                    status,
+                    datetime.now().isoformat(timespec="seconds"),
+                ),
+            )
         get_db().commit()
         if role == "staff":
             flash("Registration submitted. An admin must approve your staff account.", "info")
@@ -967,7 +975,39 @@ def user_book_trek(trek_id):
     if existing:
         flash("You already have an active booking for this trek.", "info")
         return redirect(url_for("user_bookings"))
+    
+    if (
+        g.user["gender"] == "female"
+        and trek["assigned_staff_id"]
+        and request.form.get("confirm_male_staff") != "yes"
+    ):
+        staff = db.execute(
+            "SELECT gender FROM users WHERE id = ?", (trek["assigned_staff_id"],)
+        ).fetchone()
+        if staff and staff["gender"] != "female":
+            alt_treks = db.execute(
+                """
+                SELECT t.*, u.name AS staff_name
+                FROM treks t
+                JOIN users u ON u.id = t.assigned_staff_id
+                WHERE u.gender = 'female'
+                  AND t.status = 'Open'
+                  AND t.id != ?
+                ORDER BY t.start_date
+                """,
+                (trek_id,),
+            ).fetchall()
+            return render_template(
+                "confirm_male_staff.html",
+                trek=trek,
+                alt_treks=alt_treks,
+                active_page="browse",
+            )
 
+
+    
+
+    # proceed with booking
     db.execute(
         """
         INSERT INTO bookings (user_id, trek_id, booking_date, status)

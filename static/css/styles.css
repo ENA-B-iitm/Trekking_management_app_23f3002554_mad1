@@ -16,10 +16,12 @@
 
 body {
     min-height: 100vh;
-    background: url('../img/auth-bg.jpg');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)),
+        url('../img/auth-bg.jpg');
+    background-size: cover, 50%;
+    background-position: center, center;
+    background-attachment: fixed, fixed;
     color: var(--text);
 }
 
@@ -297,7 +299,7 @@ a {
     place-items: center;
     padding: 24px;
     background: url('../img/auth-bg.jpg');
-    background-size: cover;
+    background-size: 50%;
     background-position: center bottom;
 }
 
@@ -366,27 +368,6 @@ a {
     border-radius: 8px;
     background: linear-gradient(180deg, #d7e7ff, #eef6ff);
     overflow: hidden;
-}
-
-.mountain-shape::before,
-.mountain-shape::after {
-    content: "";
-    position: absolute;
-    bottom: 24px;
-    width: 0;
-    height: 0;
-    border-left: 90px solid transparent;
-    border-right: 90px solid transparent;
-}
-
-.mountain-shape::before {
-    left: 24px;
-    border-bottom: 120px solid #64748b;
-}
-
-.mountain-shape::after {
-    left: 104px;
-    border-bottom: 150px solid #475569;
 }
 
 .description-block {

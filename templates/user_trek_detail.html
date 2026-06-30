@@ -5,9 +5,11 @@
 <section class="panel">
     <a class="back-link" href="{{ url_for('user_dashboard') }}">Back to Treks</a>
     <div class="trek-detail">
+        {% if trek.image_filename %}
         <div class="trek-visual">
-            <div class="mountain-shape"></div>
+            <img src="{{ url_for('static', filename='trek_images/' ~ trek.image_filename) }}" alt="{{ trek.name }}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">
         </div>
+        {% endif %}
         <div>
             <dl class="detail-list">
                 <dt>Location</dt><dd>{{ trek.location }}</dd>
