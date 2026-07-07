@@ -10,50 +10,36 @@
         </div>
         <a class="btn btn-primary" href="{{ url_for('admin_new_trek') }}">Add New Trek</a>
     </div>
-    <form class="search-row" method="get">
+    <form class="search-row mb-4" method="get">
         <input class="form-control" name="q" value="{{ q }}" placeholder="Search treks">
         <button class="btn btn-outline-primary" type="submit">Search</button>
     </form>
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Trek Name</th>
-                    <th>Location</th>
-                    <th>Difficulty</th>
-                    <th>Slots</th>
-                    <th>Staff</th>
-                    <th>Status</th>
-                    <th>Dates</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for trek in treks %}
-                <tr>
-                    <td>{{ trek.id }}</td>
-                    <td>{{ trek.name }}</td>
-                    <td>{{ trek.location }}</td>
-                    <td>{{ trek.difficulty }}</td>
-                    <td>{{ trek.available_slots }}</td>
-                    <td>{{ trek.staff_name or 'Unassigned' }}</td>
-                    <td>{{ badge(trek.status) }}</td>
-                    <td>{{ trek.start_date }} to {{ trek.end_date }}</td>
-                    <td>
-                        <div class="table-actions">
-                            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_edit_trek', trek_id=trek.id) }}">Edit</a>
-                            <form method="post" action="{{ url_for('admin_delete_trek', trek_id=trek.id) }}">
-                                <button class="btn btn-outline-danger btn-sm" type="submit">Remove</button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-                {% else %}
-                <tr><td colspan="9" class="text-center text-muted">No treks found.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="row g-4">
+        {% for trek in treks %}
+        <div class="col-md-4">
+            <div class="panel h-100 d-flex flex-column" style="border-radius:12px;overflow:hidden;padding:0;">
+                <img src="{{ url_for('static', filename='img/mad1_treck.jpg') }}" alt="{{ trek.name }}" style="width:100%;height:180px;object-fit:cover;">
+                <div class="p-3 flex-grow-1 d-flex flex-column">
+                    <div class="text-muted small mb-1">ID: {{ trek.id }}</div>
+                    <h5 class="mb-1">{{ trek.name }}</h5>
+                    <div class="text-muted small mb-2">{{ trek.location }}</div>
+                    <div class="small mb-1">{{ trek.difficulty }}</div>
+                    <div class="small mb-1">Slots: {{ trek.available_slots }}</div>
+                    <div class="small mb-1">Staff: {{ trek.staff_name or 'Unassigned' }}</div>
+                    <div class="small mb-1">{{ trek.start_date }} to {{ trek.end_date }}</div>
+                    <div class="small mb-3">{{ badge(trek.status) }}</div>
+                    <div class="mt-auto d-flex gap-2">
+                        <a class="btn btn-outline-primary btn-sm w-100" href="{{ url_for('admin_edit_trek', trek_id=trek.id) }}">Edit</a>
+                        <form method="post" action="{{ url_for('admin_delete_trek', trek_id=trek.id) }}" class="w-100">
+                            <button class="btn btn-outline-danger btn-sm w-100" type="submit">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center text-muted">No treks found.</div>
+        {% endfor %}
     </div>
 </section>
 {% endblock %}
