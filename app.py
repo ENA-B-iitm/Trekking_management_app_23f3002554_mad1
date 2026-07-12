@@ -463,7 +463,7 @@ def admin_treks():
         FROM treks t
         LEFT JOIN users u ON u.id = t.assigned_staff_id
         {where}
-        ORDER BY t.start_date DESC, t.id DESC
+        ORDER BY t.id ASC
         """,
         params,
     ).fetchall()
